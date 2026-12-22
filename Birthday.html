@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День рождения Мит</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #2b2118;
+    color: #f5e6d3;
+    font-family: Georgia, serif;
+  }
+  h1 {
+    text-align: center;
+    color: #f0c987;
+    font-size: 28px;
+  }
+  h2 {
+    color: #f0c987;
+    border-bottom: 1px solid #6b4f32;
+    padding-bottom: 6px;
+    margin-top: 28px;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    margin: 6px 0;
+    background: #3a2c20;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .item input {
+    width: 22px;
+    height: 22px;
+    margin-right: 12px;
+    accent-color: #f0c987;
+    cursor: pointer;
+  }
+  .done {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+  .progress {
+    height: 14px;
+    background: #3a2c20;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .progress div {
+    height: 100%;
+    background: #f0c987;
+    width: 0%;
+    transition: width 0.3s;
+  }
+  button {
+    display: block;
+    margin: 24px auto;
+    padding: 12px 24px;
+    background: #6b4f32;
+    color: #f5e6d3;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<h1>🎂 День рождения Мит</h1>
+<div class="progress"><div id="bar"></div></div>
+<p id="counter" style="text-align:center"></p>
+
+<h2>🎁 Подарки</h2>
+<div id="gifts"></div>
+
+<h2>🍲 Праздничный стол</h2>
+<div id="food"></div>
+
+<h2>📋 Задачи</h2>
+<div id="tasks"></div>
+
+<button onclick="resetAll()">Сбросить всё</button>
+
+<script>
+const data = {
+  gifts: [
+    "Добрая: волчья шуба и штаны",
+    "Кепка: самодельный лук и 10 стрел",
+    "Кепка: кроличьи перчатки",
+    "Сонная: подушка и дакимакура из перьев куропатки",
+    "Сонная: 10 банок кофе",
+    "Безумная: нож из когтя пумы",
+    "Безумная: резная фигурка пумы"
+  ],
+  food: [
+    "Рагу из кролика",
+    "Уха из форели",
+    "Желудёвые лепёшки",
+    "Персиковый пирог",
+    "Кленовый сироп",
+    "Пирог из оленины",
+    "Чай дяди Айро",
+    "Порезанный стебель рогоза"
+  ],
+  tasks: [
+    "Собрать статуэтку синего попугая",
+    "Найти копьё (Гатс, Гриффит, Безумная)",
+    "Украсить дом",
+    "Приготовить подарки",
+    "Встретить Гатса, Гриффита и Безумную"
+  ]
+};
+
+const saved = JSON.parse(localStorage.getItem("mit-birthday") || "{}");
+
+function render() {
+  for (const key in data) {
+    const container = document.getElementById(key);
+    container.innerHTML = "";
+    data[key].forEach((text, i) => {
+      const id = key + "-" + i;
+      const label = document.createElement("label");
+      label.className = "item" + (saved[id] ? " done" : "");
+      label.innerHTML = `<input type="checkbox" ${saved[id] ? "checked" : ""}> ${text}`;
+      label.querySelector("input").addEventListener("change", e => {
+        saved[id] = e.target.checked;
+        localStorage.setItem("mit-birthday", JSON.stringify(saved));
+        render();
+      });
+      container.appendChild(label);
+    });
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = Object.values(data).flat().length;
+  const done = Object.values(saved).filter(Boolean).length;
+  document.getElementById("bar").style.width = (done / total * 100) + "%";
+  document.getElementById("counter").textContent = `Готово: ${done} из ${total}`;
+}
+
+function resetAll() {
+  if (confirm("Точно сбросить все галочки?")) {
+    localStorage.removeItem("mit-birthday");
+    location.reload();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
